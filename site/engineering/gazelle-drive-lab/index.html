@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ford Gazelle Drive Lab</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {"imports":{"three":"../powertrain-workbench/vendor/three/three.module.js"}}
+  </script>
+</head>
+<body>
+<main>
+  <header class="intro">
+    <div><h1>Ford Gazelle Drive Lab</h1><p>Set up the electric powertrain, inspect it in the Gazelle, and drive the same setup around three circuits.</p></div>
+    <a href="https://harshkapilvyas-portfolio.vercel.app/projects/aum#gazelle">Original design ↗</a>
+  </header>
+  <div class="build">
+    <div class="visual">
+      <div class="visual-tools" aria-label="3D view">
+        <button type="button" data-mode="internals" aria-pressed="true">Internals</button>
+        <button type="button" data-mode="design" aria-pressed="false">Design</button>
+        <button type="button" data-mode="drive" aria-pressed="false">Drive view</button>
+        <button type="button" data-camera="top" aria-pressed="false">Top view</button>
+      </div>
+      <div id="scene">
+        <img id="poster" src="../../models/aum/gazelle-scene-v30.webp" alt="Existing Ford Gazelle concept render">
+      </div>
+      <p id="scene-note">Packaging study in the Gazelle shell. Drag to orbit. Scroll or pinch to zoom.</p>
+      <dl class="drivetrain" id="vehicle-stats" aria-label="Current setup"></dl>
+    </div>
+    <form id="setup">
+      <h2>Vehicle setup</h2>
+      <div class="fields">
+        <label>Front motor<select name="front"></select></label>
+        <label>Rear motor<select name="rear"></select></label>
+        <label>Battery<select name="pack"></select></label>
+        <label>Added weight (kg)<input type="number" name="ballast" value="0" min="0" max="400" step="1" required></label>
+        <label>Weight placement<select name="ballastLocation"><option value="center">Center</option><option value="front">Front</option><option value="rear">Rear</option></select></label>
+        <label>Circuit<select name="circuit"><option value="monza">Monza</option><option value="silverstone">Silverstone</option><option value="suzuka">Suzuka</option></select></label>
+      </div>
+      <details>
+        <summary>Tires, aero and gearing</summary>
+        <div class="fields advanced">
+          <label>Lateral grip (g)<input name="grip" type="number" min=".55" max="1.5" step=".01" value="1.05" required></label>
+          <label>Drag area (m²)<input name="dragArea" type="number" min=".35" max="1.2" step=".01" value=".56" required></label>
+          <label>Final drive ratio<input name="gearing" type="number" min="6" max="14" step=".1" value="9" required></label>
+        </div>
+      </details>
+      <div class="actions"><button type="submit" class="primary">Run simulation</button><button type="reset">Reset setup</button></div>
+      <p class="status" id="status" role="status"></p>
+    </form>
+  </div>
+  <section id="results" hidden aria-labelledby="result-title">
+    <div class="result-heading"><h2 id="result-title"></h2><div class="actions"><button type="button" id="play">Play lap</button><button type="button" id="playback-rate" aria-pressed="false">6× playback</button></div></div>
+    <dl class="metrics" id="lap-stats" aria-label="Lap results"></dl>
+    <div class="plots">
+      <figure><figcaption>Speed around the circuit</figcaption><svg id="map" role="img" viewBox="0 0 400 240" aria-label="Circuit path colored by speed"></svg></figure>
+      <figure><figcaption>Speed by distance</figcaption><svg id="profile" role="img" viewBox="0 0 440 240" aria-label="Current and reference lap speeds in kilometers per hour"></svg><div class="legend"><span>Current setup</span><span>Reference setup</span></div></figure>
+    </div>
+    <label class="timeline">Lap replay<input id="scrub" type="range" min="0" max="1" step="any" value="0"><output id="telemetry"></output></label>
+    <div class="compare">
+      <table>
+        <caption>Same setup on three circuits</caption>
+        <thead><tr><th scope="col">Circuit</th><th scope="col">Lap time</th><th scope="col">vs. reference</th><th scope="col">Peak</th><th scope="col">Net energy</th></tr></thead>
+        <tbody id="comparison"></tbody>
+      </table>
+      <p>Reference setup uses the 150 kW rear motor, 86 kWh pack, and zero ballast.</p>
+    </div>
+    <details class="notes">
+      <summary>How the estimates are calculated</summary>
+      <p>The flying-lap model uses a flat centerline, the chosen grip, a combined cornering and braking limit, drivetrain efficiency, rolling resistance, and aerodynamic drag. It allows up to 70 kW of mechanical regeneration at 67% recovery efficiency. The EV setup uses assumed component ratings and mass. The model does not account for elevation, track camber, tire temperatures, battery derating or real driver inputs.</p>
+      <p>Trace data from <a href="https://github.com/bacinger/f1-circuits" rel="noopener" target="_blank">Tomislav Bacinger’s circuit dataset</a>.</p>
+    </details>
+  </section>
+</main>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>
